@@ -161,37 +161,37 @@ function SessionsPage() {
     }, [navigate])
 
     return (
-        <div className="flex h-full min-h-0">
+        <div className="flex h-full min-h-0 bg-white dark:bg-slate-950 font-sans">
             <div
-                className={`${isSessionsIndex ? 'flex' : 'hidden lg:flex'} w-full shrink-0 flex-col bg-[var(--app-bg)]`}
+                className={`${isSessionsIndex ? 'flex' : 'hidden lg:flex'} w-full shrink-0 flex-col bg-slate-50/80 dark:bg-slate-900/50 border-r border-slate-200/80 dark:border-slate-800/80 backdrop-blur-xl shadow-[4px_0_24px_-12px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_24px_-12px_rgba(0,0,0,0.5)] z-20`}
                 style={{ '--sidebar-w': `${sidebar.width}px` } as React.CSSProperties}
             >
-                <div className="bg-[var(--app-bg)] pt-[env(safe-area-inset-top)]">
-                    <div className="mx-auto w-full max-w-content flex items-center justify-between px-3 py-2">
-                        <div className="text-xs text-[var(--app-hint)]">
+                <div className="bg-transparent pt-[env(safe-area-inset-top)] border-b border-transparent">
+                    <div className="mx-auto w-full max-w-content flex items-center justify-between px-4 py-3">
+                        <div className="text-[11px] font-bold tracking-widest uppercase text-slate-400 dark:text-slate-500">
                             {t('sessions.count', { n: sessions.length, m: projectCount })}
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => navigate({ to: '/browse' })}
-                                className="p-1.5 rounded-full text-[var(--app-hint)] hover:text-[var(--app-fg)] hover:bg-[var(--app-subtle-bg)] transition-colors"
+                                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition-all duration-200"
                                 title={t('browse.nav')}
                             >
-                                <FolderOpenIcon className="h-5 w-5" />
+                                <FolderOpenIcon className="h-4 w-4" />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => navigate({ to: '/settings' })}
-                                className="p-1.5 rounded-full text-[var(--app-hint)] hover:text-[var(--app-fg)] hover:bg-[var(--app-subtle-bg)] transition-colors"
+                                className="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition-all duration-200"
                                 title={t('settings.title')}
                             >
-                                <SettingsIcon className="h-5 w-5" />
+                                <SettingsIcon className="h-4 w-4" />
                             </button>
                             <button
                                 type="button"
                                 onClick={() => navigate({ to: '/sessions/new' })}
-                                className="session-list-new-button p-1.5 rounded-full text-[var(--app-link)] transition-colors"
+                                className="session-list-new-button p-2 rounded-xl text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:shadow-sm transition-all duration-200"
                                 title={t('sessions.new')}
                             >
                                 <PlusIcon className="h-5 w-5" />
@@ -200,10 +200,10 @@ function SessionsPage() {
                     </div>
                 </div>
 
-                <div className="app-scroll-y flex-1 min-h-0 desktop-scrollbar-left">
+                <div className="app-scroll-y flex-1 min-h-0 desktop-scrollbar-left px-2">
                     {error ? (
                         <div className="mx-auto w-full max-w-content px-3 py-2">
-                            <div className="text-sm text-red-600">{error}</div>
+                            <div className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 p-2 rounded-lg">{error}</div>
                         </div>
                     ) : null}
                     <SessionList
@@ -227,12 +227,12 @@ function SessionsPage() {
 
             {/* Resize handle - desktop only */}
             <div
-                className="sidebar-resize-handle hidden lg:block shrink-0"
+                className="sidebar-resize-handle hidden lg:block shrink-0 relative z-30"
                 data-dragging={sidebar.isDragging || undefined}
                 onPointerDown={sidebar.onPointerDown}
             />
 
-            <div className={`${isSessionsIndex ? 'hidden lg:flex' : 'flex'} min-w-0 flex-1 flex-col bg-[var(--app-bg)]`}>
+            <div className={`${isSessionsIndex ? 'hidden lg:flex' : 'flex'} min-w-0 flex-1 flex-col bg-white dark:bg-slate-950 relative z-10`}>
                 <div className="flex-1 min-h-0">
                     <Outlet />
                 </div>

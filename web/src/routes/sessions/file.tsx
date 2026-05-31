@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearch } from '@tanstack/react-router'
-import type { GitCommandResponse } from '@/types/api'
 import { FileIcon } from '@/components/FileIcon'
 import { CopyIcon, CheckIcon, CloseIcon } from '@/components/icons'
 import { useAppContext } from '@/lib/app-context'
 import { useAppGoBack } from '@/hooks/useAppGoBack'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { formatDiffError, formatReadFileError } from '@/lib/files-i18n'
+import { formatReadFileError } from '@/lib/files-i18n'
 import { queryKeys } from '@/lib/query-keys'
 import { langAlias, useShikiHighlighter } from '@/lib/shiki'
 import { useTranslation } from '@/lib/use-translation'
@@ -57,41 +56,6 @@ function BackIcon(props: { className?: string }) {
     )
 }
 
-function DiffDisplay(props: { diffContent: string }) {
-    const lines = props.diffContent.split('\n')
-
-    return (
-        <div className="overflow-hidden rounded-md border border-[var(--app-border)] bg-[var(--app-bg)]">
-            {lines.map((line, index) => {
-                const isAdd = line.startsWith('+') && !line.startsWith('+++')
-                const isRemove = line.startsWith('-') && !line.startsWith('---')
-                const isHunk = line.startsWith('@@')
-                const isHeader = line.startsWith('+++') || line.startsWith('---')
-
-                const className = [
-                    'whitespace-pre-wrap px-3 py-0.5 text-xs font-mono',
-                    isAdd ? 'bg-[var(--app-diff-added-bg)] text-[var(--app-diff-added-text)]' : '',
-                    isRemove ? 'bg-[var(--app-diff-removed-bg)] text-[var(--app-diff-removed-text)]' : '',
-                    isHunk ? 'bg-[var(--app-subtle-bg)] text-[var(--app-hint)] font-semibold' : '',
-                    isHeader ? 'text-[var(--app-hint)] font-semibold' : ''
-                ].filter(Boolean).join(' ')
-
-                const style = isAdd
-                    ? { borderLeft: '2px solid var(--app-git-staged-color)' }
-                    : isRemove
-                        ? { borderLeft: '2px solid var(--app-git-deleted-color)' }
-                        : undefined
-
-                return (
-                    <div key={`${index}-${line}`} className={className} style={style}>
-                        {line || ' '}
-                    </div>
-                )
-            })}
-        </div>
-    )
-}
-
 function FileContentSkeleton(props: { label: string }) {
     const widths = ['w-full', 'w-11/12', 'w-5/6', 'w-3/4', 'w-2/3', 'w-4/5']
 
@@ -135,12 +99,6 @@ function isBinaryContent(content: string): boolean {
         return code < 32 && code !== 9 && code !== 10 && code !== 13
     }).length
     return nonPrintable / content.length > 0.1
-}
-
-function extractCommandError(result: GitCommandResponse | undefined): string | null {
-    if (!result) return null
-    if (result.success) return null
-    return result.error ?? result.stderr ?? 'Failed to load diff'
 }
 
 function clampImageScale(value: number): number {
@@ -406,22 +364,10 @@ export default function FilePage() {
     const { sessionId } = useParams({ from: '/sessions/$sessionId/file' })
     const search = useSearch({ from: '/sessions/$sessionId/file' })
     const encodedPath = typeof search.path === 'string' ? search.path : ''
-    const staged = search.staged
 
     const filePath = useMemo(() => decodePath(encodedPath), [encodedPath])
     const fileName = filePath.split('/').pop() || filePath || t('file.page.fallbackName')
     const imageMimeType = useMemo(() => resolveImageMimeType(filePath), [filePath])
-
-    const diffQuery = useQuery({
-        queryKey: queryKeys.gitFileDiff(sessionId, filePath, staged),
-        queryFn: async () => {
-            if (!api || !sessionId || !filePath) {
-                throw new Error('Missing session or path')
-            }
-            return await api.getGitDiffFile(sessionId, filePath, staged)
-        },
-        enabled: Boolean(api && sessionId && filePath)
-    })
 
     const fileQuery = useQuery({
         queryKey: queryKeys.sessionFile(sessionId, filePath),
@@ -433,11 +379,6 @@ export default function FilePage() {
         },
         enabled: Boolean(api && sessionId && filePath)
     })
-
-    const diffContent = diffQuery.data?.success ? (diffQuery.data.stdout ?? '') : ''
-    const diffError = extractCommandError(diffQuery.data)
-    const diffSuccess = diffQuery.data?.success === true
-    const diffFailed = diffQuery.data?.success === false
 
     const fileContentResult = fileQuery.data
     const decodedContentResult = fileContentResult?.success && fileContentResult.content
@@ -462,28 +403,11 @@ export default function FilePage() {
         && decodedContent.length > 0
         && contentSizeBytes <= MAX_COPYABLE_FILE_BYTES
 
-    const [displayMode, setDisplayMode] = useState<'diff' | 'file'>('diff')
-
-    useEffect(() => {
-        if (imageMimeType) {
-            setDisplayMode('file')
-            return
-        }
-        if (diffSuccess && !diffContent) {
-            setDisplayMode('file')
-            return
-        }
-        if (diffFailed) {
-            setDisplayMode('file')
-        }
-    }, [diffSuccess, diffFailed, diffContent, imageMimeType])
-
-    const loading = diffQuery.isLoading || fileQuery.isLoading
+    const loading = fileQuery.isLoading
     const fileError = fileContentResult && !fileContentResult.success
         ? (fileContentResult.error ?? 'Failed to read file')
         : null
     const missingPath = !filePath
-    const diffErrorMessage = diffError ? formatDiffError(diffError, t) : null
     const fileErrorMessage = fileError ? formatReadFileError(fileError, t) : null
 
     return (
@@ -519,45 +443,15 @@ export default function FilePage() {
                 </div>
             </div>
 
-            {diffContent ? (
-                <div className="bg-[var(--app-bg)]">
-                    <div className="mx-auto w-full max-w-content px-3 py-2 flex items-center gap-2 border-b border-[var(--app-divider)]">
-                        <button
-                            type="button"
-                            onClick={() => setDisplayMode('diff')}
-                            className={`rounded px-3 py-1 text-xs font-semibold ${displayMode === 'diff' ? 'bg-[var(--app-button)] text-[var(--app-button-text)] opacity-80' : 'bg-[var(--app-subtle-bg)] text-[var(--app-hint)]'}`}
-                        >
-                            {t('file.page.tab.diff')}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setDisplayMode('file')}
-                            className={`rounded px-3 py-1 text-xs font-semibold ${displayMode === 'file' ? 'bg-[var(--app-button)] text-[var(--app-button-text)] opacity-80' : 'bg-[var(--app-subtle-bg)] text-[var(--app-hint)]'}`}
-                        >
-                            {t('file.page.tab.file')}
-                        </button>
-                    </div>
-                </div>
-            ) : null}
-
             <div className="app-scroll-y flex-1 min-h-0">
                 <div className="mx-auto w-full max-w-content p-4">
-                    {diffErrorMessage ? (
-                        <div className="mb-3 rounded-md bg-amber-500/10 p-2 text-xs text-[var(--app-hint)]">
-                            {diffErrorMessage}
-                        </div>
-                    ) : null}
                     {missingPath ? (
                         <div className="text-sm text-[var(--app-hint)]">{t('file.page.missingPath')}</div>
                     ) : loading ? (
                         <FileContentSkeleton label={t('loading.file')} />
                     ) : fileErrorMessage ? (
                         <div className="text-sm text-[var(--app-hint)]">{fileErrorMessage}</div>
-                    ) : displayMode === 'diff' && diffContent ? (
-                        <DiffDisplay diffContent={diffContent} />
-                    ) : displayMode === 'diff' && diffError ? (
-                        <div className="text-sm text-[var(--app-hint)]">{diffErrorMessage}</div>
-                    ) : displayMode === 'file' ? (
+                    ) : (
                         imagePreviewUrl ? (
                             <ImagePreview
                                 dataUrl={imagePreviewUrl}
@@ -589,8 +483,6 @@ export default function FilePage() {
                                 <div className="text-sm text-[var(--app-hint)]">{t('file.page.empty')}</div>
                             )
                         )
-                    ) : (
-                        <div className="text-sm text-[var(--app-hint)]">{t('file.page.noChanges')}</div>
                     )}
                 </div>
             </div>

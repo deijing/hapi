@@ -52,6 +52,7 @@ function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
     const ctx = useHappyChatContext()
     const [objectUrl, setObjectUrl] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [isFullscreen, setIsFullscreen] = useState(false)
 
     useEffect(() => {
         let disposed = false
@@ -78,26 +79,81 @@ function GeneratedImageCard(props: { block: GeneratedImageBlock }) {
         }
     }, [ctx.api, ctx.sessionId, props.block.imageId])
 
+    const handleDownload = () => {
+        if (!objectUrl) return
+        const a = document.createElement('a')
+        a.href = objectUrl
+        a.download = props.block.fileName
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+    }
+
     return (
-        <div className="max-w-[92%] rounded-2xl border border-[var(--app-border)] bg-[var(--app-tool-card-bg)] p-3">
-            <div className="mb-2 min-w-0 truncate text-xs font-medium text-[var(--app-hint)]">
-                Generated image · {props.block.fileName}
-            </div>
-            {objectUrl ? (
-                <img
-                    src={objectUrl}
-                    alt={props.block.fileName}
-                    className="max-h-[min(28rem,60vh)] max-w-full rounded-xl object-contain"
-                    draggable={false}
-                />
-            ) : error ? (
-                <div className="text-sm text-[var(--app-hint)]">
-                    Generated image is unavailable. {error}
+        <>
+            <div className="max-w-[92%] rounded-2xl border border-[var(--app-border)] bg-[var(--app-tool-card-bg)] p-3">
+                <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="min-w-0 truncate text-xs font-medium text-[var(--app-hint)]" title={props.block.fileName}>
+                        Generated image · {props.block.fileName}
+                    </div>
+                    {objectUrl ? (
+                        <button
+                            type="button"
+                            onClick={handleDownload}
+                            className="shrink-0 px-2 py-0.5 text-xs rounded hover:bg-[var(--app-subtle-bg)] text-[var(--app-link)]"
+                            title="下载到本地"
+                        >
+                            下载
+                        </button>
+                    ) : null}
                 </div>
-            ) : (
-                <div className="h-48 w-72 max-w-full animate-pulse rounded-xl bg-[var(--app-subtle-bg)]" />
-            )}
-        </div>
+                {objectUrl ? (
+                    <button
+                        type="button"
+                        onClick={() => setIsFullscreen(true)}
+                        className="block w-full cursor-zoom-in"
+                        title="点击查看大图"
+                    >
+                        <img
+                            src={objectUrl}
+                            alt={props.block.fileName}
+                            className="max-h-[min(28rem,60vh)] max-w-full rounded-xl object-contain"
+                            draggable={false}
+                        />
+                    </button>
+                ) : error ? (
+                    <div className="text-sm text-[var(--app-hint)]">
+                        Generated image is unavailable. {error}
+                    </div>
+                ) : (
+                    <div className="h-48 w-72 max-w-full animate-pulse rounded-xl bg-[var(--app-subtle-bg)]" />
+                )}
+            </div>
+
+            {isFullscreen && objectUrl ? (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 cursor-zoom-out"
+                    onClick={() => setIsFullscreen(false)}
+                >
+                    <img
+                        src={objectUrl}
+                        alt={props.block.fileName}
+                        className="max-h-full max-w-full object-contain"
+                        draggable={false}
+                    />
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            handleDownload()
+                        }}
+                        className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-white/90 text-sm text-black hover:bg-white shadow"
+                    >
+                        下载
+                    </button>
+                </div>
+            ) : null}
+        </>
     )
 }
 

@@ -22,6 +22,8 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { CopyIcon, CheckIcon } from '@/components/icons'
 import { useOptionalHappyChatContext } from '@/components/AssistantChat/context'
 import { decodeFilePathHref, remarkFilePathLinks } from '@/lib/remark-file-path-links'
+import { decodeImagePathHref, remarkImagePaths } from '@/lib/remark-image-paths'
+import { SessionImagePreview } from '@/components/SessionImagePreview'
 import { UriConfirmDialog } from '@/components/UriConfirmDialog'
 
 import type { MarkdownTextPrimitiveProps } from '@assistant-ui/react-markdown'
@@ -39,7 +41,8 @@ export const MARKDOWN_PLUGINS = [
     remarkStripCjkAutolink,
     remarkMath,
     remarkDisableIndentedCode,
-    remarkFilePathLinks,        // upstream — file path → link conversion, runs last
+    remarkImagePaths,           // hapi — image paths → image nodes (must run before remarkFilePathLinks so paths aren't first turned into links)
+    remarkFilePathLinks,        // upstream — file path → link conversion
 ] satisfies NonNullable<MarkdownTextPrimitiveProps['remarkPlugins']>
 
 export const MARKDOWN_REHYPE_PLUGINS = [rehypeKatex] satisfies NonNullable<MarkdownTextPrimitiveProps['rehypePlugins']>
@@ -628,6 +631,10 @@ function Em(props: ComponentPropsWithoutRef<'em'>) {
 }
 
 function Image(props: ComponentPropsWithoutRef<'img'>) {
+    const path = decodeImagePathHref(props.src)
+    if (path) {
+        return <SessionImagePreview path={path} />
+    }
     return <img {...props} className={cn('aui-md-img my-3 max-w-full rounded-xl', props.className)} />
 }
 

@@ -28,6 +28,7 @@ import {
     type RpcOpencodeModel,
     type RpcPathExistsResponse,
     type RpcReadFileResponse,
+    type RpcReadImageFileResponse,
     type RpcUploadFileResponse
 } from './rpcGateway'
 import { SessionCache } from './sessionCache'
@@ -46,6 +47,7 @@ export type {
     RpcOpencodeModel,
     RpcPathExistsResponse,
     RpcReadFileResponse,
+    RpcReadImageFileResponse,
     RpcUploadFileResponse
 } from './rpcGateway'
 
@@ -810,6 +812,10 @@ export class SyncEngine {
 
     async readSessionFile(sessionId: string, path: string): Promise<RpcReadFileResponse> {
         return await this.rpcGateway.readSessionFile(sessionId, path)
+    }
+
+    async readSessionImageFile(sessionId: string, path: string): Promise<RpcReadImageFileResponse> {
+        return await this.rpcGateway.readSessionImageFile(sessionId, path)
     }
 
     async readGeneratedImage(sessionId: string, imageId: string): Promise<RpcGeneratedImageResponse> {

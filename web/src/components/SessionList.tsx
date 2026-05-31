@@ -601,39 +601,43 @@ function SessionItem(props: {
             <button
                 type="button"
                 {...longPressHandlers}
-                className={`session-list-item flex w-full flex-col gap-1 px-2.5 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-link)] select-none rounded-lg ${selected ? 'bg-[var(--app-secondary-bg)]' : ''}`}
+                className={`session-list-item relative flex w-full flex-col gap-1 px-3 py-2.5 text-left transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 select-none rounded-xl border overflow-hidden group ${selected ? 'bg-white dark:bg-slate-800 border-transparent shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-slate-200/60 dark:ring-slate-700/60 z-10' : 'border-transparent hover:bg-white/60 dark:hover:bg-slate-800/60 hover:shadow-sm z-0'}`}
                 style={{ WebkitTouchCallout: 'none' }}
                 aria-current={selected ? 'page' : undefined}
             >
-                <div className={`flex items-center justify-between gap-3 ${!s.active ? 'opacity-50' : ''}`}>
+                {selected && (
+                    <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b from-blue-500 via-indigo-500 to-purple-500"></div>
+                )}
+                <div className={`flex items-center justify-between gap-3 relative z-10 ${!s.active ? 'opacity-60' : ''}`}>
                     <div className="flex items-center gap-2 min-w-0">
-                        <FlavorIcon flavor={s.metadata?.flavor} className="h-4 w-4 shrink-0" />
-                        <div className={`truncate text-sm font-medium ${s.active ? 'text-[var(--app-fg)]' : 'text-[var(--app-hint)]'}`}>
+                        <FlavorIcon flavor={s.metadata?.flavor} className="h-5 w-5 shrink-0 rounded-md shadow-sm" />
+                        <div className={`truncate text-[13px] font-bold tracking-wide ${s.active ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>
                             {sessionName}
                         </div>
                         {s.active && s.thinking ? (
-                            <LoaderIcon className="h-3.5 w-3.5 shrink-0 text-[var(--app-hint)] animate-spin-slow" />
+                            <LoaderIcon className="h-3.5 w-3.5 shrink-0 text-blue-500 animate-spin-slow" />
                         ) : null}
                     </div>
-                    <div className="flex items-center gap-2 shrink-0 text-xs">
+                    <div className="flex items-center gap-2 shrink-0 text-[11px] font-medium tracking-wide">
                         {todoProgress ? (
-                            <span className="flex items-center gap-1 text-[var(--app-hint)]">
+                            <span className="flex items-center gap-1 text-amber-500 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-1.5 py-0.5 rounded-md">
                                 <BulbIcon className="h-3 w-3" />
                                 {todoProgress.completed}/{todoProgress.total}
                             </span>
                         ) : null}
                         {s.pendingRequestsCount > 0 ? (
-                            <span className="text-[var(--app-badge-warning-text)]">
-                                {t('session.item.pending')} {s.pendingRequestsCount}
+                            <span className="text-red-500 dark:text-red-400 bg-red-50 dark:bg-red-900/20 px-1.5 py-0.5 rounded-md flex items-center gap-1">
+                                <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                                {s.pendingRequestsCount}
                             </span>
                         ) : null}
-                        <span className="text-[var(--app-hint)]">
+                        <span className="text-slate-400 dark:text-slate-500 group-hover:text-slate-500 transition-colors">
                             {formatRelativeTime(s.updatedAt, t)}
                         </span>
                     </div>
                 </div>
                 {showPath ? (
-                    <div className="truncate text-xs text-[var(--app-hint)]">
+                    <div className="truncate text-[11px] font-medium text-slate-400/80 dark:text-slate-500 relative z-10 pl-7">
                         {s.metadata?.path ?? s.id}
                     </div>
                 ) : null}

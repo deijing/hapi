@@ -382,14 +382,6 @@ export function NewSession(props: {
                 onPathClick={handlePathClick}
                 onChooseFolder={handleChooseFolder}
             />
-            <SessionTypeSelector
-                sessionType={sessionType}
-                worktreeName={worktreeName}
-                worktreeInputRef={worktreeInputRef}
-                isDisabled={isFormDisabled}
-                onSessionTypeChange={setSessionType}
-                onWorktreeNameChange={setWorktreeName}
-            />
             <AgentSelector
                 agent={agent}
                 isDisabled={isFormDisabled}

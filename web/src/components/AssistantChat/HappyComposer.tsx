@@ -30,6 +30,7 @@ import { StatusBar } from '@/components/AssistantChat/StatusBar'
 import { ComposerButtons } from '@/components/AssistantChat/ComposerButtons'
 import type { PendingSchedule } from '@/components/AssistantChat/ScheduleTimePicker'
 import { AttachmentItem } from '@/components/AssistantChat/AttachmentItem'
+import { COMPOSER_APPEND_EVENT, type ComposerAppendDetail } from '@/components/SessionImagePreview'
 import { useTranslation } from '@/lib/use-translation'
 import { getModelOptionsForFlavor, getNextModelForFlavor } from './modelOptions'
 import { getClaudeComposerEffortOptions } from './claudeEffortOptions'
@@ -170,6 +171,20 @@ export function HappyComposer(props: {
     const prevControlledByUser = useRef(controlledByUser)
 
     useComposerDraft(sessionId, composerText, (text) => api.composer().setText(text))
+
+    useEffect(() => {
+        const handler = (event: Event) => {
+            const custom = event as CustomEvent<ComposerAppendDetail>
+            const insert = custom.detail?.text
+            if (!insert) return
+            const existing = api.composer().getState().text ?? ''
+            const trimmed = existing.replace(/\s+$/, '')
+            const next = trimmed.length === 0 ? `${insert} ` : `${trimmed}\n${insert} `
+            api.composer().setText(next)
+        }
+        window.addEventListener(COMPOSER_APPEND_EVENT, handler)
+        return () => window.removeEventListener(COMPOSER_APPEND_EVENT, handler)
+    }, [api])
 
     useEffect(() => {
         setInputState((prev) => {
@@ -458,6 +473,40 @@ export function HappyComposer(props: {
             }
         } catch (error) {
             console.error('Error adding pasted image:', error)
+        }
+    }, [api, pendingSchedule])
+
+    const [isDragging, setIsDragging] = useState(false)
+
+    const handleDragOver = useCallback((e: React.DragEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsDragging(true)
+    }, [])
+
+    const handleDragLeave = useCallback((e: React.DragEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsDragging(false)
+    }, [])
+
+    const handleDrop = useCallback(async (e: React.DragEvent) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsDragging(false)
+
+        const files = Array.from(e.dataTransfer.files)
+        const imageFiles = files.filter(file => file.type.startsWith('image/'))
+
+        if (imageFiles.length === 0) return
+        if (pendingSchedule != null) return
+
+        try {
+            for (const file of imageFiles) {
+                await api.composer().addAttachment(file)
+            }
+        } catch (error) {
+            console.error('Error adding dropped image:', error)
         }
     }, [api, pendingSchedule])
 
@@ -810,7 +859,24 @@ export function HappyComposer(props: {
                         voiceStatus={voiceStatus}
                     />
 
-                    <div className="overflow-hidden rounded-[20px] bg-[var(--app-secondary-bg)]">
+                    <div 
+                        className={`overflow-hidden rounded-[20px] transition-all duration-200 border-2 ${isDragging ? 'bg-[var(--app-secondary-bg)] border-blue-500 shadow-[0_0_0_4px_rgba(59,130,246,0.1)]' : 'bg-[var(--app-secondary-bg)] border-transparent'}`}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
+                    >
+                        {isDragging && (
+                            <div className="absolute inset-0 z-50 flex items-center justify-center rounded-[20px] bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm pointer-events-none">
+                                <div className="flex items-center gap-2 text-blue-500 font-medium">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    {t('misc.dropImagesHere')}
+                                </div>
+                            </div>
+                        )}
                         {attachments.length > 0 ? (
                             <div className="flex flex-wrap gap-2 px-4 pt-3">
                                 <ComposerPrimitive.Attachments components={{ Attachment: AttachmentItem }} />

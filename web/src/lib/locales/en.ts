@@ -10,8 +10,8 @@ export default {
   'loading.machines': 'Loading machines…',
 
   // Login / Auth
-  'login.title': 'HAPI',
-  'login.subtitle': 'Vibe Coding Anytime, Anywhere',
+  'login.title': '仁和信达',
+  'login.subtitle': 'Cross-border E-commerce Copywriting · Listing · AI Imaging',
   'login.bind.title': 'Bind Telegram',
   'login.submit': 'Sign In',
   'login.bind.submit': 'Bind',
@@ -36,8 +36,14 @@ export default {
   'login.server.useSameOrigin': 'Use same origin',
   'login.server.save': 'Save hub',
   'login.footer': 'Designed with',
-  'login.footer.for': 'for Vibe Coding',
+  'login.footer.for': 'for 仁和信达',
   'login.footer.copyright': '©',
+  'login.feature.copy.title': 'Hot Copywriting',
+  'login.feature.copy.desc': 'Multi-language titles, bullets, A+ content',
+  'login.feature.listing.title': 'Listing Orchestration',
+  'login.feature.listing.desc': 'Amazon / Shopify / TikTok one-click adapt',
+  'login.feature.image.title': 'AI Imaging',
+  'login.feature.image.desc': 'Main image, lifestyle, A+ infographics',
 
   // Sessions page
   'sessions.count': '{n} sessions in {m} projects',
@@ -68,6 +74,9 @@ export default {
 
   // Session header
   'session.title': 'Files',
+  'session.artifacts.short': 'Artifacts',
+  'session.artifacts.download': 'Download artifacts',
+  'session.artifacts.downloading': 'Downloading artifacts…',
   'session.more': 'More actions',
   'session.outline.open': 'Conversation outline',
   'session.outline.close': 'Close outline',
@@ -104,6 +113,7 @@ export default {
 
   // Common buttons
   'button.cancel': 'Cancel',
+  'misc.dropImagesHere': 'Drop images here',
   'button.save': 'Save',
   'button.confirm': 'Confirm',
   'button.close': 'Close',

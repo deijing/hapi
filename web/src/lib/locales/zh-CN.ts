@@ -10,8 +10,8 @@ export default {
   'loading.machines': '加载机器…',
 
   // Login / Auth
-  'login.title': 'HAPI',
-  'login.subtitle': '随时随地，Vibe Coding',
+  'login.title': '仁和信达',
+  'login.subtitle': '跨境电商文案 · Listing · 生图一站式平台',
   'login.bind.title': '绑定 Telegram',
   'login.submit': '登录',
   'login.bind.submit': '绑定',
@@ -36,8 +36,14 @@ export default {
   'login.server.useSameOrigin': '使用同源',
   'login.server.save': '保存',
   'login.footer': '用',
-  'login.footer.for': '设计，Vibe Coding',
+  'login.footer.for': '打造，仁和信达',
   'login.footer.copyright': '©',
+  'login.feature.copy.title': '爆款文案',
+  'login.feature.copy.desc': 'AI 生成多语言标题、五点描述、A+ 文案',
+  'login.feature.listing.title': 'Listing 编排',
+  'login.feature.listing.desc': '亚马逊 / Shopify / TikTok 一键适配',
+  'login.feature.image.title': 'AI 生图',
+  'login.feature.image.desc': '白底主图、场景图、A+ 信息图自动出图',
 
   // Sessions page
   'sessions.count': '{n} 个会话，{m} 个项目',
@@ -68,6 +74,9 @@ export default {
 
   // Session header
   'session.title': '文件',
+  'session.artifacts.short': '产物',
+  'session.artifacts.download': '下载产物',
+  'session.artifacts.downloading': '产物下载中…',
   'session.more': '更多操作',
   'session.outline.open': '会话大纲',
   'session.outline.close': '关闭大纲',
@@ -107,6 +116,7 @@ export default {
   // Common buttons
   'button.cancel': '取消',
   'button.save': '保存',
+  'misc.dropImagesHere': '拖放图片到这里',
   'button.confirm': '确认',
   'button.close': '关闭',
   'button.dismiss': '忽略',

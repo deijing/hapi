@@ -13,18 +13,6 @@ function FolderIcon(props: { className?: string }) {
     )
 }
 
-function GitIcon(props: { className?: string }) {
-    return (
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}>
-            <circle cx="12" cy="18" r="3" />
-            <circle cx="6" cy="6" r="3" />
-            <circle cx="18" cy="6" r="3" />
-            <path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9" />
-            <path d="M12 12v3" />
-        </svg>
-    )
-}
-
 function ChevronLeftIcon(props: { className?: string }) {
     return (
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={props.className}>
@@ -397,15 +385,8 @@ export function WorkspaceBrowser(props: {
                                 onClick={() => handleEntryClick(entry)}
                                 className="flex items-center gap-2 px-2 py-2 rounded-lg text-left hover:bg-[var(--app-subtle-bg)] transition-colors w-full"
                             >
-                                {entry.isGitRepo ? (
-                                    <GitIcon className="h-4 w-4 text-orange-500 shrink-0" />
-                                ) : (
-                                    <FolderIcon className="h-4 w-4 text-[var(--app-link)] shrink-0" />
-                                )}
+                                <FolderIcon className="h-4 w-4 text-[var(--app-link)] shrink-0" />
                                 <span className="flex-1 text-sm text-[var(--app-fg)] truncate">{entry.name}</span>
-                                {entry.isGitRepo && (
-                                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-500 font-medium shrink-0">git</span>
-                                )}
                             </button>
                         ))}
                     </div>

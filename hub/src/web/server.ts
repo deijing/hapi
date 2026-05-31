@@ -47,11 +47,25 @@ function findWebappDistDir(): { distDir: string; indexHtmlPath: string } {
 }
 
 function serveEmbeddedAsset(asset: EmbeddedWebAsset): Response {
-    return new Response(Bun.file(asset.sourcePath), {
-        headers: {
-            'Content-Type': asset.mimeType
-        }
-    })
+    const headers: Record<string, string> = {
+        'Content-Type': asset.mimeType
+    }
+
+    if (shouldBypassStaticCache(asset.path)) {
+        headers['Cache-Control'] = STATIC_CACHE_BYPASS
+    }
+
+    return new Response(Bun.file(asset.sourcePath), { headers })
+}
+
+const STATIC_CACHE_BYPASS = 'no-store, no-cache, must-revalidate, max-age=0'
+
+function shouldBypassStaticCache(path: string): boolean {
+    return path === '/'
+        || path === '/index.html'
+        || path === '/404.html'
+        || path === '/sw.js'
+        || path === '/manifest.webmanifest'
 }
 
 function createWebApp(options: {
@@ -178,6 +192,51 @@ from GitHub Pages instead of through the relay tunnel.
         return app
     }
 
+    app.get('/sw.js', (c) => {
+        return new Response(Bun.file(join(distDir, 'sw.js')), {
+            headers: {
+                'Content-Type': 'application/javascript; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
+    })
+
+    app.get('/manifest.webmanifest', (c) => {
+        return new Response(Bun.file(join(distDir, 'manifest.webmanifest')), {
+            headers: {
+                'Content-Type': 'application/manifest+json; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
+    })
+
+    app.get('/', (c) => {
+        return new Response(Bun.file(indexHtmlPath), {
+            headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
+    })
+
+    app.get('/index.html', (c) => {
+        return new Response(Bun.file(indexHtmlPath), {
+            headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
+    })
+
+    app.get('/404.html', (c) => {
+        return new Response(Bun.file(join(distDir, '404.html')), {
+            headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
+    })
+
     app.use('/assets/*', serveStatic({ root: distDir }))
 
     app.use('*', async (c, next) => {
@@ -195,7 +254,12 @@ from GitHub Pages instead of through the relay tunnel.
             return
         }
 
-        return await serveStatic({ root: distDir, path: 'index.html' })(c, next)
+        return new Response(Bun.file(indexHtmlPath), {
+            headers: {
+                'Content-Type': 'text/html; charset=utf-8',
+                'Cache-Control': STATIC_CACHE_BYPASS
+            }
+        })
     })
 
     return app

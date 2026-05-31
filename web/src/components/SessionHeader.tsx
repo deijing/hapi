@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useId, useMemo, useRef, useState } from 'react'
 import type { Session } from '@/types/api'
 import type { ApiClient } from '@/api/client'
 import { isTelegramApp } from '@/hooks/useTelegram'
@@ -39,6 +39,29 @@ function FilesIcon(props: { className?: string }) {
         >
             <path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
             <path d="M14 2v6h6" />
+        </svg>
+    )
+}
+
+function ArtifactsIcon(props: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={props.className}
+        >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="M7 10l5 5 5-5" />
+            <path d="M12 15V3" />
+            <path d="M5 7h3" />
+            <path d="M16 7h3" />
         </svg>
     )
 }
@@ -95,7 +118,6 @@ export function SessionHeader(props: {
     const { t } = useTranslation()
     const { session, api, onSessionDeleted } = props
     const title = useMemo(() => getSessionTitle(session), [session])
-    const worktreeBranch = session.metadata?.worktree?.branch
     const modelLabel = getSessionModelLabel(session)
 
     const [menuOpen, setMenuOpen] = useState(false)
@@ -105,6 +127,7 @@ export function SessionHeader(props: {
     const [renameOpen, setRenameOpen] = useState(false)
     const [archiveOpen, setArchiveOpen] = useState(false)
     const [deleteOpen, setDeleteOpen] = useState(false)
+    const [artifactsDownloading, setArtifactsDownloading] = useState(false)
 
     const { archiveSession, renameSession, deleteSession, isPending } = useSessionActions(
         api,
@@ -124,6 +147,26 @@ export function SessionHeader(props: {
         }
         setMenuOpen((open) => !open)
     }
+
+    const handleDownloadArtifacts = useCallback(async () => {
+        if (!api || artifactsDownloading) return
+        setArtifactsDownloading(true)
+        try {
+            const { blob, fileName } = await api.getSessionArtifactsBlob(session.id)
+            const objectUrl = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = objectUrl
+            a.download = fileName
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+            window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+        } catch (error) {
+            window.alert(error instanceof Error ? error.message : t('dialog.error.default'))
+        } finally {
+            setArtifactsDownloading(false)
+        }
+    }, [api, artifactsDownloading, session.id, t])
 
     // In Telegram, don't render header (Telegram provides its own)
     if (isTelegramApp()) {
@@ -170,11 +213,22 @@ export function SessionHeader(props: {
                                     {t(modelLabel.key)}: {modelLabel.value}
                                 </span>
                             ) : null}
-                            {worktreeBranch ? (
-                                <span>{t('session.item.worktree')}: {worktreeBranch}</span>
-                            ) : null}
                         </div>
                     </div>
+
+                    {api ? (
+                        <button
+                            type="button"
+                            onClick={handleDownloadArtifacts}
+                            disabled={artifactsDownloading}
+                            className="flex h-8 items-center justify-center gap-1 rounded-full px-2 text-[var(--app-hint)] transition-colors hover:bg-[var(--app-secondary-bg)] hover:text-[var(--app-fg)] disabled:cursor-not-allowed disabled:opacity-45"
+                            title={artifactsDownloading ? t('session.artifacts.downloading') : t('session.artifacts.download')}
+                            aria-label={artifactsDownloading ? t('session.artifacts.downloading') : t('session.artifacts.download')}
+                        >
+                            <ArtifactsIcon />
+                            <span className="text-xs font-medium">{t('session.artifacts.short')}</span>
+                        </button>
+                    ) : null}
 
                     {props.onViewFiles ? (
                         <button
