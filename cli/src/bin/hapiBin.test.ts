@@ -91,9 +91,9 @@ describe('hapi binary launcher error reporting', () => {
             lines.push(line);
         });
 
-        expect(lines).toContain('Missing platform package: @deijing/hapi-linux-x64');
+        expect(lines).toContain('Missing platform package: @beifengfeng66/hapi-linux-x64');
         expect(lines).toContain('Try reinstalling with the official npm registry:');
-        expect(lines).toContain('  npm install -g @deijing/hapi --registry=https://registry.npmjs.org');
+        expect(lines).toContain('  npm install -g @beifengfeng66/hapi --registry=https://registry.npmjs.org');
         expect(lines).toContain('Or download the binary manually from:');
         expect(lines).toContain('  https://github.com/deijing/hapi/releases');
     });

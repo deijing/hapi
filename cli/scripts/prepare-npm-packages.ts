@@ -86,7 +86,7 @@ function generatePlatformPackageJson(
     mainPkg: MainPackageJson
 ): object {
     return {
-        name: `@deijing/hapi-${platform.name}`,
+        name: `@beifengfeng66/hapi-${platform.name}`,
         version: mainPkg.version,
         description: `hapi binary for ${platform.os} ${platform.cpu}`,
         os: [platform.os],
@@ -104,7 +104,7 @@ function buildOptionalDependencies(version: string): Record<string, string> {
     const optionalDependencies: Record<string, string> = {};
 
     for (const platform of PLATFORMS) {
-        optionalDependencies[`@deijing/hapi-${platform.name}`] = version;
+        optionalDependencies[`@beifengfeng66/hapi-${platform.name}`] = version;
     }
 
     return optionalDependencies;
