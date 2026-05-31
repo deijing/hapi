@@ -1,11 +1,29 @@
 import { logger } from '@/ui/logger'
 import { readFile, stat, writeFile } from 'fs/promises'
 import { createHash } from 'crypto'
-import { resolve } from 'path'
+import { resolve, sep, extname } from 'path'
+import { homedir } from 'os'
 import type { RpcHandlerManager } from '@/api/rpc/RpcHandlerManager'
 import { validatePath } from '../pathSecurity'
 import { getGeneratedImage } from '../generatedImages'
 import { getErrorMessage, rpcError } from '../rpcResponses'
+
+const IMAGE_EXTENSIONS = new Set([
+    '.png', '.jpg', '.jpeg', '.gif', '.webp', '.svg', '.avif', '.bmp', '.ico'
+])
+
+function isImageExtension(path: string): boolean {
+    return IMAGE_EXTENSIONS.has(extname(path).toLowerCase())
+}
+
+function isInsideHome(absPath: string): boolean {
+    const home = resolve(homedir())
+    const homeWithSep = home.endsWith(sep) ? home : home + sep
+    const normalized = process.platform === 'win32' ? absPath.toLowerCase() : absPath
+    const homeCmp = process.platform === 'win32' ? homeWithSep.toLowerCase() : homeWithSep
+    const homeBase = process.platform === 'win32' ? home.toLowerCase() : home
+    return normalized === homeBase || normalized.startsWith(homeCmp)
+}
 
 interface ReadFileRequest {
     path: string
@@ -14,6 +32,17 @@ interface ReadFileRequest {
 interface ReadFileResponse {
     success: boolean
     content?: string
+    error?: string
+}
+
+interface ReadImageFileRequest {
+    path: string
+}
+
+interface ReadImageFileResponse {
+    success: boolean
+    content?: string
+    mimeType?: string
     error?: string
 }
 
@@ -58,6 +87,52 @@ export function registerFileHandlers(rpcHandlerManager: RpcHandlerManager, worki
         } catch (error) {
             logger.debug('Failed to read file:', error)
             return rpcError(getErrorMessage(error, 'Failed to read file'))
+        }
+    })
+
+    // Read an image file from anywhere under the user's home directory.
+    // Looser than `readFile` (which restricts to the session working dir),
+    // because skills often write images to ~/outimage/ or similar locations
+    // outside the session cwd. Tighter than arbitrary file read:
+    //   - extension must be a known image type
+    //   - path must resolve under $HOME
+    rpcHandlerManager.registerHandler<ReadImageFileRequest, ReadImageFileResponse>('readImageFile', async (data) => {
+        logger.debug('Read image file request:', data.path)
+
+        if (!isImageExtension(data.path)) {
+            return rpcError('Not an image file')
+        }
+
+        const expandedPath = data.path.startsWith('~')
+            ? resolve(homedir(), data.path.slice(data.path.startsWith('~/') ? 2 : 1))
+            : resolve(data.path)
+
+        if (!isInsideHome(expandedPath)) {
+            return rpcError(`Access denied: Path '${data.path}' is outside the home directory`)
+        }
+
+        try {
+            const buffer = await readFile(expandedPath)
+            const ext = extname(expandedPath).toLowerCase()
+            const mimeMap: Record<string, string> = {
+                '.png': 'image/png',
+                '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg',
+                '.gif': 'image/gif',
+                '.webp': 'image/webp',
+                '.svg': 'image/svg+xml',
+                '.avif': 'image/avif',
+                '.bmp': 'image/bmp',
+                '.ico': 'image/x-icon'
+            }
+            return {
+                success: true,
+                content: buffer.toString('base64'),
+                mimeType: mimeMap[ext] ?? 'application/octet-stream'
+            }
+        } catch (error) {
+            logger.debug('Failed to read image file:', error)
+            return rpcError(getErrorMessage(error, 'Failed to read image file'))
         }
     })
 

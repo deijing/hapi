@@ -19,6 +19,13 @@ export type RpcReadFileResponse = {
     error?: string
 }
 
+export type RpcReadImageFileResponse = {
+    success: boolean
+    content?: string
+    mimeType?: string
+    error?: string
+}
+
 export type RpcGeneratedImageResponse = {
     success: boolean
     content?: string
@@ -239,6 +246,10 @@ export class RpcGateway {
 
     async readSessionFile(sessionId: string, path: string): Promise<RpcReadFileResponse> {
         return await this.sessionRpc(sessionId, 'readFile', { path }) as RpcReadFileResponse
+    }
+
+    async readSessionImageFile(sessionId: string, path: string): Promise<RpcReadImageFileResponse> {
+        return await this.sessionRpc(sessionId, 'readImageFile', { path }) as RpcReadImageFileResponse
     }
 
     async readGeneratedImage(sessionId: string, imageId: string): Promise<RpcGeneratedImageResponse> {

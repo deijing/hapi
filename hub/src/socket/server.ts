@@ -58,13 +58,20 @@ export function createSocketServer(deps: SocketServerDeps): {
         credentials: false
     }
 
+    // Default 1MB causes RPC payloads carrying generated images / file reads
+    // to disconnect the CLI socket. Raise to 64MB so base64-encoded images
+    // up to ~48MB raw (matches the 50MB upload cap) flow through cleanly.
+    const maxHttpBufferSize = 64 * 1024 * 1024
+
     const io = new Server<DefaultEventsMap, DefaultEventsMap, DefaultEventsMap, SocketData>({
-        cors: corsOptions
+        cors: corsOptions,
+        maxHttpBufferSize
     })
 
     const engine = new Engine({
         path: '/socket.io/',
         cors: corsOptions,
+        maxHttpBufferSize,
         allowRequest: async (req) => {
             const origin = req.headers.get('origin')
             if (!origin || allowAllOrigins || corsOrigins.includes(origin)) {

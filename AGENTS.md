@@ -59,6 +59,8 @@ Bun workspaces; `shared` consumed by cli, hub, web.
 - Path alias `@/*` maps to `./src/*` per package
 - Prefer 4-space indentation
 - Zod for runtime validation (schemas in `shared/src/schemas.ts`)
+- Web chat must always render local image paths as image previews when possible. Absolute, home-relative, and relative image paths in plain text, inline code, or Markdown image syntax should route through the session file API instead of remaining plain path text, including paths with spaces or URL-encoded spaces.
+- After changing `web/src/**`, always run `bun run build:web` from the repo root (or `bun run build` in `web/`) before checking the served Hub UI, because `hub start` serves `web/dist`, not source files. Do not call a web UI fix complete until the rebuilt `web/dist` contains the change.
 
 ## Common commands (repo root)
 
